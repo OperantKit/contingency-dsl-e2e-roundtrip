@@ -35,12 +35,10 @@ AST (抽象構文木) は、スケジュールの式をパースした形です�
 ## インストール
 
 
-Python 3.11 以上。OperantKit のパッケージはまだ PyPI に公開されていません。このパッケージを contingency-dsl-py と一緒に GitHub から入れます。contingency-procedure2dsl と contingency-dsl2procedure への依存は GitHub のタグを指しており、外部ライブラリは PyPI から入ります。
+Python 3.11 以上。このパッケージはまだ PyPI に公開されていないので、GitHub から入れます。contingency-procedure2dsl と contingency-dsl2procedure への依存は GitHub のタグを指しており、contingency-dsl-py と外部ライブラリは PyPI から入ります。
 
 ```bash
-# PyPI に公開されるまでは、OperantKit の依存と一緒に GitHub から入れる。
-pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-dsl-e2e-roundtrip
+pip install git+https://github.com/OperantKit/contingency-dsl-e2e-roundtrip
 ```
 
 依存は pip が解決するので、`pip check` は何も報告しません。
@@ -116,10 +114,7 @@ AI のコーディングエージェント向けの案内は [AGENTS.md](AGENTS.
 
 ```bash
 python -m venv .venv
-G=git+https://github.com/OperantKit
-.venv/bin/python -m pip install --no-deps -e . $G/contingency-dsl-py \
-  $G/contingency-procedure2dsl@v0.1.0 $G/contingency-dsl2procedure@v0.1.0
-.venv/bin/python -m pip install pyyaml pypdf pymupdf pytest
+.venv/bin/python -m pip install -e ".[test]"
 E2E_CONFORMANCE_ROOT=<path to contingency-dsl/conformance> .venv/bin/python -m pytest -q
 ```
 

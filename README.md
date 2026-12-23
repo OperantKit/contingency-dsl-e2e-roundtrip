@@ -35,12 +35,10 @@ An AST (abstract syntax tree) is the parsed form of a schedule expression. Four 
 ## Installation
 
 
-Python 3.11 or newer. The OperantKit packages are not on PyPI yet. Install this package from GitHub together with contingency-dsl-py; its dependencies on contingency-procedure2dsl and contingency-dsl2procedure point at GitHub tags, and the third-party libraries come from PyPI:
+Python 3.11 or newer. This package is not on PyPI yet; install it from GitHub. pip takes contingency-dsl-py and the third-party libraries from PyPI; the dependencies on contingency-procedure2dsl and contingency-dsl2procedure point at GitHub tags:
 
 ```bash
-# Until the PyPI release, install from GitHub together with its OperantKit dependencies.
-pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-dsl-e2e-roundtrip
+pip install git+https://github.com/OperantKit/contingency-dsl-e2e-roundtrip
 ```
 
 pip resolves the dependencies between them, and `pip check` reports nothing.
@@ -116,10 +114,7 @@ Guidance for AI coding agents is in [AGENTS.md](AGENTS.md).
 
 ```bash
 python -m venv .venv
-G=git+https://github.com/OperantKit
-.venv/bin/python -m pip install --no-deps -e . $G/contingency-dsl-py \
-  $G/contingency-procedure2dsl@v0.1.0 $G/contingency-dsl2procedure@v0.1.0
-.venv/bin/python -m pip install pyyaml pypdf pymupdf pytest
+.venv/bin/python -m pip install -e ".[test]"
 E2E_CONFORMANCE_ROOT=<path to contingency-dsl/conformance> .venv/bin/python -m pytest -q
 ```
 
