@@ -90,12 +90,17 @@ def _cmd_extract(args: argparse.Namespace) -> int:
 
 
 def _cmd_run(args: argparse.Namespace) -> int:
+    if not args.doi and not args.all:
+        print("[error] --doi is required unless --all is given", file=sys.stderr)
+        return 2
     state = state_mod.load()
     if args.doi:
         dois = [args.doi]
+        unclassified = 0
     else:
-        dois = [doi for doi in state.get("entries", {}).keys()
-                if state["entries"][doi].get("procedures")]
+        entries = state.get("entries", {})
+        dois = [doi for doi, entry in entries.items() if entry.get("procedures")]
+        unclassified = len(entries) - len(dois)
     for doi in dois:
         extracted = extract_mod.ensure_extracted(doi)
         if extracted is None:
@@ -110,6 +115,11 @@ def _cmd_run(args: argparse.Namespace) -> int:
               f"c={result.c_text_similarity} d={result.d_notation_equiv}"
               + (f" err={result.error}" if result.error else ""))
     state_mod.save(state)
+    if args.all and not args.doi:
+        print(f"ran {len(dois)} paper(s); skipped {unclassified} entr"
+              f"{'y' if unclassified == 1 else 'ies'} in state.json with no "
+              "procedure type (classify them first, or pass --doi to run one paper)",
+              file=sys.stderr)
     return 0
 
 
