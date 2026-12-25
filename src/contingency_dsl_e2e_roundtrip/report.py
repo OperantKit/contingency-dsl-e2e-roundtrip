@@ -96,22 +96,47 @@ def render(
     return written
 
 
+def index_counts(state: dict[str, Any]) -> dict[str, int]:
+    """Break the entries of state.json down for the top of index.md.
+
+    ``with_procedure``, ``out_of_scope`` and ``no_procedure`` are disjoint and
+    sum to ``entries``: an entry with an out-of-scope reason counts as out of
+    scope whether or not it also has procedure types. ``roundtrip_unlisted``
+    counts entries that have a roundtrip result but no procedure type, so they
+    appear in none of the per-procedure lists.
+    """
+    entries = list(state.get("entries", {}).values())
+    out_of_scope = [e for e in entries if e.get("out_of_scope_reason")]
+    in_scope = [e for e in entries if not e.get("out_of_scope_reason")]
+    return {
+        "entries": len(entries),
+        "with_procedure": sum(1 for e in in_scope if e.get("procedures")),
+        "out_of_scope": len(out_of_scope),
+        "no_procedure": sum(1 for e in in_scope if not e.get("procedures")),
+        "roundtrip_unlisted": sum(
+            1
+            for e in entries
+            if e.get("roundtrip") is not None and not e.get("procedures")
+        ),
+    }
+
+
 def _write_index(
     target_dir: Path,
     procs: list[ProcedureType],
     by_proc: dict[str, list[tuple[str, dict]]],
     state: dict[str, Any],
 ) -> None:
-    entries = state.get("entries", {})
-    total_papers = len(entries)
-    out_of_scope_total = sum(
-        1 for e in entries.values() if e.get("out_of_scope_reason")
-    )
+    counts = index_counts(state)
     lines = [
         "# DOI lists by procedure",
         "",
-        f"Total classified DOIs: **{total_papers}**",
-        f"Out of scope: **{out_of_scope_total}**",
+        f"Entries in state.json: **{counts['entries']}**  ",
+        f"With a procedure type: **{counts['with_procedure']}**  ",
+        f"Out of scope: **{counts['out_of_scope']}**  ",
+        f"No procedure type (not in any list below): **{counts['no_procedure']}**",
+        "",
+        f"Round-tripped but not in any list below: **{counts['roundtrip_unlisted']}**",
         "",
     ]
     for proc in procs:

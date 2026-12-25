@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from contingency_dsl_e2e_roundtrip.procedures import ProcedureType
-from contingency_dsl_e2e_roundtrip.report import render
+from contingency_dsl_e2e_roundtrip.report import index_counts, render
 
 
 def test_render_writes_per_procedure_files(tmp_path: Path):
@@ -95,6 +95,47 @@ def test_render_index_counts_out_of_scope_total(tmp_path: Path):
     }
     render(state, procedures=procs, out_dir=tmp_path)
     index = (tmp_path / "index.md").read_text()
-    # Top-level total still counts every classified DOI; out-of-scope tally is separate.
-    assert "Total classified DOIs: **2**" in index
+    # Top-level total counts every entry; out-of-scope tally is separate.
+    assert "Entries in state.json: **2**" in index
+    assert "With a procedure type: **1**" in index
     assert "Out of scope: **1**" in index
+
+
+def test_index_breakdown_sums_to_entry_total(tmp_path: Path):
+    procs = [ProcedureType(key="operant/atomic", source=tmp_path / "atomic.json")]
+    rt = {"ok": True, "a_ast_equiv": True, "b_reparseable": True}
+    state = {
+        "version": 1,
+        "entries": {
+            "10.1/a": {"procedures": ["operant/atomic"], "roundtrip": rt},
+            "10.1/b": {"procedures": ["operant/atomic"], "roundtrip": None},
+            "10.2/oos-no-proc": {"out_of_scope_reason": "survey", "roundtrip": rt},
+            "10.2/oos-with-proc": {
+                "procedures": ["operant/atomic"],
+                "out_of_scope_reason": "meta-analysis",
+            },
+            "10.3/unclassified": {},
+            "10.3/rt-only": {"procedures": [], "roundtrip": rt},
+            "10.3/rt-none": {"roundtrip": None},
+        },
+    }
+    counts = index_counts(state)
+    assert counts == {
+        "entries": 7,
+        "with_procedure": 2,
+        "out_of_scope": 2,
+        "no_procedure": 3,
+        "roundtrip_unlisted": 2,
+    }
+    assert (
+        counts["with_procedure"] + counts["out_of_scope"] + counts["no_procedure"]
+        == counts["entries"]
+    )
+
+    render(state, procedures=procs, out_dir=tmp_path)
+    index = (tmp_path / "index.md").read_text()
+    assert "Entries in state.json: **7**" in index
+    assert "With a procedure type: **2**" in index
+    assert "Out of scope: **2**" in index
+    assert "No procedure type (not in any list below): **3**" in index
+    assert "Round-tripped but not in any list below: **2**" in index

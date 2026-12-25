@@ -1,7 +1,11 @@
 # DOI lists by procedure
 
-Total classified DOIs: **580**
-Out of scope: **39**
+Entries in state.json: **580**  
+With a procedure type: **430**  
+Out of scope: **39**  
+No procedure type (not in any list below): **111**
+
+Round-tripped but not in any list below: **17**
 
 - [annotations/apparatus](annotations__apparatus.md) — 291/339 passing
 - [annotations/errors](annotations__errors.md) — 13/13 passing

@@ -91,7 +91,7 @@ A cached text needs at least 200 characters of prose; shorter files are treated 
 | `corpus/extracted/<slug>.txt` | no | Method text per DOI (`<slug>` is the DOI with `/` replaced by `_`); extraction is skipped when the file exists |
 | `corpus/generated/{dsl,compiled,dsl2}/` | no | AST₁ as an expression, the generated text P, AST₂ as an expression. An AST that cannot be written as an expression is saved as commented JSON |
 
-The tracked corpus lists 580 DOIs, 39 of them classified as out of scope (counted in `corpus/state.json`). The paper texts behind it are not distributed, so `corpus/extracted/` is empty in a fresh clone; supply Method text yourself as in the example.
+The tracked corpus lists 580 DOIs, 39 of them classified as out of scope (counted in `corpus/state.json`). Papers that received no procedure type appear in none of the lists; [`index.md`](corpus/doi-lists/index.md) gives the breakdown. The paper texts behind it are not distributed, so `corpus/extracted/` is empty in a fresh clone; supply Method text yourself as in the example.
 
 | Variable | Required | Meaning |
 |---|---|---|

@@ -91,7 +91,7 @@ cat demo/corpus/generated/compiled/10.0000_demo.txt   # Responses were reinforce
 | `corpus/extracted/<slug>.txt` | しない | DOI ごとの Method の文章 (`<slug>` は DOI の `/` を `_` に置き換えたもの)。ファイルがあれば抽出は飛ばす |
 | `corpus/generated/{dsl,compiled,dsl2}/` | しない | 式にした AST₁、生成した文章 P、式にした AST₂。式に書けない AST はコメント付きの JSON で保存する |
 
-追跡しているコーパスには 580 の DOI があり、そのうち 39 が範囲外と分類されています (`corpus/state.json` で数えた値)。その元になった論文の本文は配布していないので、clone した直後の `corpus/extracted/` は空です。例のように Method の文章を自分で用意してください。
+追跡しているコーパスには 580 の DOI があり、そのうち 39 が範囲外と分類されています (`corpus/state.json` で数えた値)。手続きの種類が付かなかった論文は、どの一覧にも載りません。内訳は [`index.md`](corpus/doi-lists/index.md) にあります。その元になった論文の本文は配布していないので、clone した直後の `corpus/extracted/` は空です。例のように Method の文章を自分で用意してください。
 
 | 変数 | 必須 | 意味 |
 |---|---|---|
